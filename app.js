@@ -7,7 +7,7 @@ const colors={blue:'#1565c0',green:'#14804a',red:'#c62828',purple:'#6d4aff',oran
 const money=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2});
 const monthFmt=new Intl.DateTimeFormat('es-AR',{month:'short',year:'numeric'});
 let state=load();
-function defaults(){return{config:{start:'2026-09',months:12,name:'Contabilidad César y Mili',logo:''},transactions:(window.INITIAL_TRANSACTIONS||[])}}
+function defaults(){return{config:{start:'2026-09',months:12,name:'Contabilidad ServiTèc RF',logo:''},transactions:(window.INITIAL_TRANSACTIONS||[])}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||defaults()}catch{return defaults()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
 function addMonths(ym,n){const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
