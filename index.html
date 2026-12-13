@@ -9,10 +9,22 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="authGate" class="auth-gate">
+    <form id="loginForm" class="login-card">
+      <img src="assets/servitec-rf-logo.png" alt="ServiTéc RF">
+      <h1>Contabilidad ServiTéc RF</h1>
+      <p>Iniciá sesión para acceder a la contabilidad sincronizada.</p>
+      <label>Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label>
+      <label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <p id="loginError" class="form-error" role="alert"></p>
+      <button type="submit" class="primary">Ingresar</button>
+    </form>
+  </div>
+  <div id="syncBar" class="sync-bar" hidden><span id="syncStatus">Conectando...</span><button id="logoutBtn" type="button">Cerrar sesión</button></div>
   <header class="topbar">
     <div class="brand">
       <div class="logo-slot" id="logoSlot"><img src="assets/servitec-rf-logo.png" alt="ServiTéc RF"></div>
-      <div><h1>Contabilidad ServiTèc RF</h1><p>Hogar y Servicio Técnico · control financiero</p></div>
+      <div><h1>Contabilidad ServiTéc RF</h1><p>Hogar y Servicio Técnico · control financiero</p></div>
     </div>
     <div class="header-actions">
       <button id="btnNew" class="primary">+ Nuevo movimiento</button>
@@ -111,7 +123,7 @@
       <article class="card settings">
         <label>Fecha inicial<input id="configStart" type="month"></label>
         <label>Cantidad de meses<input id="configMonths" type="number" min="1" max="120" value="12"></label>
-        <label>Nombre de la aplicación<input id="configName" type="text" value="Contabilidad César y Mili"></label>
+        <label>Nombre de la aplicación<input id="configName" type="text" value="Contabilidad ServiTéc RF"></label>
         <label>Imagen de portada o logotipo<input id="configLogo" type="file" accept="image/*"></label>
         <button id="saveConfig" class="primary">Guardar configuración</button>
         <button id="resetData" class="danger">Borrar todos los datos</button>
@@ -140,6 +152,10 @@
   </dialog>
 
   <script src="initial-data.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,21 +1,11 @@
-# Contabilidad
+# Contabilidad ServiTéc RF
+Aplicación contable web sincronizada con Firebase Authentication y Cloud Firestore.
 
-Aplicación basada exclusivamente en `CONTABILIDAD Copia app.xlsx`.
+## Sincronización
+- Ambos teléfonos deben iniciar sesión con una cuenta habilitada en Firebase Authentication.
+- Los movimientos y la configuración se guardan en Firestore en `contabilidad/principal`.
+- La primera sesión crea el documento con los datos iniciales si Firestore todavía está vacío.
+- Los cambios posteriores se reciben mediante el listener en tiempo real.
 
-Incluye el período septiembre de 2026 a agosto de 2027, movimientos precargados, resúmenes, totales diarios, promedios, balances, márgenes, gráficos, filtros, controles y alertas.
-
-Categorías de Hogar: Víveres, Servicios, Transporte, Obligaciones y Personales.
-
-Ingresos de Servicio Técnico: Módulos, Ventas y Reparaciones.
-
-Egresos de Servicio Técnico: Comisionista, Accesorios y Repuestos.
-
-## GitHub Pages
-Suba todos los archivos a un repositorio. En Settings > Pages, publique la rama main desde la carpeta raíz.
-
-Los cambios se guardan en el navegador. Use Exportar para crear un respaldo JSON.
-
-
-## Imágenes incluidas
-- `assets/servitec-rf-logo.png`: logotipo cuadrado para encabezado e ícono.
-- `assets/servitec-rf-portada.png`: portada principal de la aplicación.
+## Publicación
+El repositorio está preparado para GitHub Pages desde `main` y `/(root)`.

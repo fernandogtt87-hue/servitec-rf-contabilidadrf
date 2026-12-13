@@ -1,0 +1,16 @@
+'use strict';
+const firebaseConfig={apiKey:'AIzaSyAhqBy8Qr9U-61zy-lOR43aKksXquBEWDw',authDomain:'servitec-rf-contabilidad.firebaseapp.com',projectId:'servitec-rf-contabilidad',storageBucket:'servitec-rf-contabilidad.firebasestorage.app',messagingSenderId:'862844642092',appId:'1:862844642092:web:b7a6e210263127bc738289'};
+firebase.initializeApp(firebaseConfig);
+const fbAuth=firebase.auth();
+const fbDb=firebase.firestore();
+try{fbDb.enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(_e){}
+const cloudDoc=fbDb.collection('contabilidad').doc('principal');
+let cloudReady=false, applyingCloud=false, unsubscribeCloud=null, uploadInProgress=false;
+function syncLabel(text,error=false){const e=document.getElementById('syncStatus');if(e){e.textContent=text;e.style.color=error?'#c62828':'#14804a'}}
+async function pushCloud(){if(!cloudReady||applyingCloud||!fbAuth.currentUser)return;uploadInProgress=true;syncLabel('Sincronizando...');try{await cloudDoc.set({config:state.config,transactions:state.transactions,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});syncLabel('Sincronizado')}catch(e){console.error(e);syncLabel('Error de sincronización',true)}finally{uploadInProgress=false}}
+function startCloud(){if(unsubscribeCloud)unsubscribeCloud();unsubscribeCloud=cloudDoc.onSnapshot(async snap=>{try{if(!snap.exists){if(window.INITIAL_TRANSACTIONS&&window.INITIAL_TRANSACTIONS.length){state={config:{start:'2026-09',months:12,name:'Contabilidad ServiTéc RF',logo:''},transactions:window.INITIAL_TRANSACTIONS};localStorage.setItem(KEY,JSON.stringify(state));renderAll();await cloudDoc.set({config:state.config,transactions:state.transactions,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}cloudReady=true;syncLabel('Sincronizado');return}const d=snap.data();if(d&&d.config&&Array.isArray(d.transactions)){applyingCloud=true;state={config:d.config,transactions:d.transactions};localStorage.setItem(KEY,JSON.stringify(state));renderAll();applyingCloud=false}cloudReady=true;syncLabel(snap.metadata.hasPendingWrites?'Sincronizando...':'Sincronizado')}catch(e){console.error(e);syncLabel('Error de sincronización',true)}},e=>{console.error(e);syncLabel('Sin acceso a Firestore',true)});}
+window.cloudSave=()=>pushCloud();
+window.cloudDeleteAll=async()=>{if(!fbAuth.currentUser)return;await cloudDoc.set({config:{start:'2026-09',months:12,name:'Contabilidad ServiTéc RF',logo:''},transactions:[],updatedAt:firebase.firestore.FieldValue.serverTimestamp()})};
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('loginError');err.textContent='';try{await fbAuth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(),document.getElementById('loginPassword').value)}catch(_e){err.textContent='No se pudo iniciar sesión. Revisá correo y contraseña.'}});
+document.getElementById('logoutBtn').addEventListener('click',()=>fbAuth.signOut());
+fbAuth.onAuthStateChanged(user=>{const gate=document.getElementById('authGate'),bar=document.getElementById('syncBar');if(user){gate.hidden=true;bar.hidden=false;cloudReady=false;syncLabel('Conectando...');startCloud()}else{gate.hidden=false;bar.hidden=true;if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null}cloudReady=false}});
