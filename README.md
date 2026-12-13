@@ -1,4 +1,4 @@
-# Contabilidad César y Mili
+# Contabilidad
 
 Aplicación basada exclusivamente en `CONTABILIDAD Copia app.xlsx`.
 
