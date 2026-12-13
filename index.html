@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="assets/servitec-rf-logo.png">
+  <title>Contabilidad César y Mili</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-slot" id="logoSlot"><img src="assets/servitec-rf-logo.png" alt="ServiTéc RF"></div>
+      <div><h1>Contabilidad César y Mili</h1><p>Hogar y Servicio Técnico · control financiero</p></div>
+    </div>
+    <div class="header-actions">
+      <button id="btnNew" class="primary">+ Nuevo movimiento</button>
+      <button id="btnExport">Exportar</button>
+      <label class="button" for="importFile">Importar</label>
+      <input id="importFile" type="file" accept="application/json" hidden>
+    </div>
+  </header>
+
+
+  <section class="hero" aria-label="Portada ServiTéc RF">
+    <img src="assets/servitec-rf-portada.png" alt="Logotipo ServiTéc RF con diseño de circuitos electrónicos">
+    <div class="hero-copy">
+      <p class="eyebrow">CONTROL CONTABLE INTEGRAL</p>
+      <h2>Hogar y Servicio Técnico</h2>
+      <p>Movimientos, categorías, medios de pago, resúmenes mensuales, indicadores y gráficos automáticos.</p>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab active" data-view="resumen">Resumen</button>
+    <button class="tab" data-view="movimientos">Movimientos</button>
+    <button class="tab" data-view="mensual">Mes por mes</button>
+    <button class="tab" data-view="control">Control y conciliación</button>
+    <button class="tab" data-view="config">Configuración</button>
+  </nav>
+
+  <main>
+    <section id="view-resumen" class="view active">
+      <div class="section-heading">
+        <div><h2>Resumen financiero del período</h2><p id="periodText"></p></div>
+        <select id="periodFilter" aria-label="Período"></select>
+      </div>
+      <div class="kpis">
+        <article class="card kpi blue"><span>Hogar · egresos</span><strong id="kpiHome">$0</strong></article>
+        <article class="card kpi green"><span>Servicio · ingresos</span><strong id="kpiIncome">$0</strong></article>
+        <article class="card kpi red"><span>Total egresos</span><strong id="kpiExpenses">$0</strong></article>
+        <article class="card kpi" id="balanceCard"><span>Balance neto</span><strong id="kpiBalance">$0</strong></article>
+      </div>
+      <p class="reading card" id="periodReading">Sin movimientos registrados.</p>
+      <div class="chart-grid">
+        <article class="card chart-card wide"><h3>Evolución mensual</h3><canvas id="chartEvolution" width="900" height="320"></canvas></article>
+        <article class="card chart-card"><h3>Composición anual de egresos</h3><canvas id="chartComposition" width="440" height="320"></canvas></article>
+        <article class="card chart-card"><h3>Gastos del hogar por categoría y mes</h3><canvas id="chartHome" width="440" height="320"></canvas></article>
+        <article class="card chart-card"><h3>Ingresos de servicio por categoría y mes</h3><canvas id="chartWorkIncome" width="440" height="320"></canvas></article>
+        <article class="card chart-card"><h3>Gastos de servicio por categoría y mes</h3><canvas id="chartWorkExpense" width="440" height="320"></canvas></article>
+      </div>
+      <article class="card table-card"><h3>Movimientos mensuales</h3><div class="table-wrap"><table><thead><tr><th>Mes</th><th>Hogar egresos</th><th>Servicio ingresos</th><th>Servicio egresos</th><th>Total egresos</th><th>Balance</th><th>Margen</th></tr></thead><tbody id="monthlySummaryBody"></tbody><tfoot id="monthlySummaryFoot"></tfoot></table></div></article>
+    </section>
+
+    <section id="view-movimientos" class="view">
+      <div class="section-heading"><div><h2>Movimientos</h2><p>Carga, búsqueda y edición de todos los registros.</p></div><button id="btnNew2" class="primary">+ Nuevo movimiento</button></div>
+      <div class="filters card">
+        <label>Desde<input id="filterFrom" type="date"></label>
+        <label>Hasta<input id="filterTo" type="date"></label>
+        <label>Ámbito<select id="filterArea"><option value="">Todos</option><option>Hogar</option><option>Servicio</option></select></label>
+        <label>Tipo<select id="filterType"><option value="">Todos</option><option>Ingreso</option><option>Egreso</option></select></label>
+        <label>Buscar<input id="filterSearch" type="search" placeholder="Concepto, categoría, medio..."></label>
+        <button id="clearFilters">Limpiar</button>
+      </div>
+      <article class="card table-card"><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Ámbito</th><th>Tipo</th><th>Categoría</th><th>Concepto</th><th>Medio</th><th>Importe</th><th></th></tr></thead><tbody id="transactionsBody"></tbody></table></div></article>
+    </section>
+
+    <section id="view-mensual" class="view">
+      <div class="section-heading"><div><h2>Detalle mensual</h2><p>Totales diarios, categorías, promedios y gráficos del mes.</p></div><input id="monthPicker" type="month"></div>
+      <div class="kpis compact">
+        <article class="card kpi blue"><span>Hogar egresos</span><strong id="mHome">$0</strong></article>
+        <article class="card kpi green"><span>Servicio ingresos</span><strong id="mIncome">$0</strong></article>
+        <article class="card kpi red"><span>Servicio egresos</span><strong id="mExpense">$0</strong></article>
+        <article class="card kpi"><span>Balance neto</span><strong id="mBalance">$0</strong></article>
+      </div>
+      <div class="chart-grid">
+        <article class="card chart-card wide"><h3>Movimientos diarios por categoría</h3><canvas id="chartDaily" width="900" height="330"></canvas></article>
+        <article class="card chart-card"><h3>Promedio diario de egresos</h3><canvas id="chartAvgExpenses" width="440" height="300"></canvas></article>
+        <article class="card chart-card"><h3>Promedio diario por movimiento</h3><canvas id="chartAvgMovements" width="440" height="300"></canvas></article>
+      </div>
+      <div class="two-col">
+        <article class="card table-card"><h3>Resumen por categoría</h3><div class="table-wrap"><table><thead><tr><th>Categoría</th><th>Tipo</th><th>Total</th><th>%</th></tr></thead><tbody id="categoryBody"></tbody></table></div></article>
+        <article class="card table-card"><h3>Totales diarios</h3><div class="table-wrap tall"><table><thead><tr><th>Día</th><th>Hogar</th><th>Ingresos</th><th>Egresos servicio</th><th>Balance</th></tr></thead><tbody id="dailyBody"></tbody></table></div></article>
+      </div>
+    </section>
+
+    <section id="view-control" class="view">
+      <div class="section-heading"><div><h2>Control de carga y resultado</h2><p>Conciliación y alertas automáticas.</p></div></div>
+      <div class="kpis compact">
+        <article class="card kpi red"><span>Movimientos con alertas</span><strong id="alertCount">0</strong></article>
+        <article class="card kpi"><span>Estado de conciliación</span><strong id="reconciliation">Conciliado</strong></article>
+        <article class="card kpi green"><span>Saldo servicio</span><strong id="workBalance">$0</strong></article>
+      </div>
+      <article class="card table-card"><h3>Detalle mensual</h3><div class="table-wrap"><table><thead><tr><th>Mes</th><th>Alertas</th><th>Hogar</th><th>Ingresos servicio</th><th>Gastos servicio</th><th>Saldo servicio</th><th>Estado</th></tr></thead><tbody id="controlBody"></tbody></table></div></article>
+      <p class="notice" id="controlNotice">Control: conciliado y sin alertas de carga.</p>
+    </section>
+
+    <section id="view-config" class="view">
+      <div class="section-heading"><div><h2>Configuración</h2><p>Período y personalización visual.</p></div></div>
+      <article class="card settings">
+        <label>Fecha inicial<input id="configStart" type="month"></label>
+        <label>Cantidad de meses<input id="configMonths" type="number" min="1" max="120" value="12"></label>
+        <label>Nombre de la aplicación<input id="configName" type="text" value="Contabilidad César y Mili"></label>
+        <label>Imagen de portada o logotipo<input id="configLogo" type="file" accept="image/*"></label>
+        <button id="saveConfig" class="primary">Guardar configuración</button>
+        <button id="resetData" class="danger">Borrar todos los datos</button>
+      </article>
+      <article class="card legend"><h3>Convención de colores</h3><p><b class="txt-blue">Azul:</b> datos ingresados. <b>Negro:</b> cálculos y textos. <b class="txt-green">Verde:</b> ingresos y resultados positivos. <b class="txt-red">Rojo:</b> egresos, resultados negativos y alertas.</p></article>
+    </section>
+  </main>
+
+  <dialog id="movementDialog">
+    <form id="movementForm" method="dialog">
+      <div class="dialog-header"><h2 id="dialogTitle">Nuevo movimiento</h2><button type="button" id="closeDialog" aria-label="Cerrar">×</button></div>
+      <input type="hidden" id="movementId">
+      <div class="form-grid">
+        <label>Fecha<input id="movementDate" type="date" required></label>
+        <label>Ámbito<select id="movementArea" required><option>Hogar</option><option>Servicio</option></select></label>
+        <label>Tipo<select id="movementType" required><option>Egreso</option><option>Ingreso</option></select></label>
+        <label>Categoría<select id="movementCategory" required></select></label>
+        <label class="span2">Concepto<input id="movementConcept" type="text" maxlength="120" placeholder="Descripción del movimiento" required></label>
+        <label>Importe<input id="movementAmount" type="number" step="0.01" min="0.01" required></label>
+        <label>Medio de pago<select id="movementMethod"><option>Efectivo</option><option>Transferencia</option><option>Débito</option><option>Crédito</option><option>Mercado Pago</option><option>Otro</option></select></label>
+        <label class="span2">Notas<textarea id="movementNotes" rows="3" maxlength="400"></textarea></label>
+      </div>
+      <p id="formError" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="cancelDialog">Cancelar</button><button type="submit" class="primary">Guardar movimiento</button></div>
+    </form>
+  </dialog>
+
+  <script src="initial-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
